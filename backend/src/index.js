@@ -7,6 +7,7 @@ import cors from 'cors';
 import fs from 'fs';
 import path from 'path';
 import job from './lib/cron.js';
+import clerkWebhook from './webhooks/clerk.webhook.js';
 
 const app = express();
 
@@ -14,6 +15,12 @@ console.log('DB_URL=', process.env.DB_URL);
 
 const FRONTEND_URL = process.env.FRONTEND_URL || 'http://localhost:5173';
 const publicDir = path.join(process.cwd(), 'public');
+
+app.use(
+	'/api/webhooks/clerk',
+	express.raw({ type: 'applocation/json' }),
+	clerkWebhook,
+);
 
 const PORT = process.env.PORT || 3000;
 app.use(express.json());
