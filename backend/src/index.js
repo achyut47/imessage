@@ -37,7 +37,6 @@ app.listen(PORT, () => {
 	console.log(`server started at port ${PORT}...`);
 
 	if (process.env.NODE_ENV === 'production') {
-		v;
 		job.start();
 	}
 });
