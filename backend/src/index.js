@@ -6,7 +6,7 @@ import { connectDb } from './lib/db.js';
 import cors from 'cors';
 import fs from 'fs';
 import path from 'path';
-import job from './lib/cron';
+import job from './lib/cron.js';
 
 const app = express();
 
