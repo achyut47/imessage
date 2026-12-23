@@ -1,5 +1,6 @@
 import User from '../models/user.model.js';
 import Message from '../models/message.model.js';
+import { getReceiverSocketId } from '../lib/socket.js';
 
 export async function getUsersForSidebar(req, res) {
 	try {
@@ -107,8 +108,11 @@ export async function sendMessage(req, res) {
 
 		await newMessage.save();
 		//todo: realtime setup using socket.io
+		const receiverSocketId = getReceiverSocketId(recieverId);
 
-		res.status(201).json(newMessage);
+		if (receiverSocketId) {
+			io.to(receiverSocketId).emit('newMessage', newMessage);
+		}
 	} catch (error) {
 		console.error('Error in  send message', error.message);
 		res.status(500).json({ message: 'Internal server error' });
