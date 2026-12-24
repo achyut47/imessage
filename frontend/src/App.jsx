@@ -6,12 +6,14 @@ import { Navigate, Routes, Route } from 'react-router';
 import ChatPage from './pages/ChatPage';
 import AuthPage from './pages/AuthPage';
 import { useAuth } from '@clerk/react';
+import PageLoader from './components/auth/PageLoader';
 
 function App() {
 	const { isSignedIn, isLoaded } = useAuth();
 
 	//todo: make this a better comp
-	if (!isLoaded) return <p>loading...</p>;
+
+	if (!isLoaded) return <PageLoader />;
 
 	return (
 		<ThemeProvider>
@@ -25,9 +27,7 @@ function App() {
 					/>
 					<Route
 						path="/auth"
-						element={
-							!isSignedIn ? <AuthPage /> : <Navigate to={'/chat'} replace />
-						}
+						element={!isSignedIn ? <AuthPage /> : <Navigate to={'/'} replace />}
 					/>
 				</Routes>
 			</WallpaperProvider>
