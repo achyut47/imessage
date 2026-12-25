@@ -1,4 +1,4 @@
-import { getAuth } from '@clerk/express';
+import { getAuth, clerkClient } from '@clerk/express';
 import User from '../models/user.model.js';
 
 export async function protectRoute(req, res, next) {
@@ -6,13 +6,26 @@ export async function protectRoute(req, res, next) {
 		const { userId } = getAuth(req);
 
 		if (!userId) {
-			res.status(401).json({ message: 'Unauthorized' });
-			return;
+			return res.status(401).json({ message: 'Unauthorized' });
 		}
 
-		const user = await User.findOne({ clerkId: userId });
+		let user = await User.findOne({ clerkId: userId });
+
+		// Logged in with Clerk but not in MongoDB yet, so add them
 		if (!user) {
-			res.status(404).json({ message: 'User profile is not synced yet' });
+			const clerkUser = await clerkClient.users.getUser(userId);
+
+			user = await User.findOneAndUpdate(
+				{ clerkId: userId },
+				{
+					$setOnInsert: {
+						email: clerkUser.primaryEmailAddress?.emailAddress,
+						fullName: clerkUser.fullName || 'New user',
+						profilePic: clerkUser.imageUrl,
+					},
+				},
+				{ upsert: true, new: true },
+			);
 		}
 
 		req.user = user;

@@ -1,15 +1,16 @@
 import User from '../models/user.model.js';
 import Message from '../models/message.model.js';
-import { getReceiverSocketId } from '../lib/socket.js';
+import { getReceiverSocketId, io } from '../lib/socket.js';
+import { uploadChatMedia, hasImageKitConfig } from '../lib/imagekit.js';
 
 export async function getUsersForSidebar(req, res) {
 	try {
 		const loggedInUserId = req.user._id;
 		const filteredUsers = await User.find({
-			_id: { $nwe: loggedInUserId },
+			_id: { $ne: loggedInUserId },
 		}).select('-clerkId');
 
-		res.status(200).json({ filteredUsers });
+		res.status(200).json(filteredUsers);
 	} catch (error) {
 		console.error('Error in getUersForSidebar: ', error.message);
 		res.status(500).json({ message: 'Interrnal server error' });
@@ -70,7 +71,7 @@ export async function getMessages(req, res) {
 			],
 		}).sort({ createdAt: 1 });
 
-		res.status(200).json({ messages });
+		res.status(200).json(messages);
 	} catch (error) {
 		console.error('Error in getMessages', error.message);
 		res.status(500).json({ message: 'Internal server error' });
@@ -113,6 +114,7 @@ export async function sendMessage(req, res) {
 		if (receiverSocketId) {
 			io.to(receiverSocketId).emit('newMessage', newMessage);
 		}
+		res.status(201).json(newMessage);
 	} catch (error) {
 		console.error('Error in  send message', error.message);
 		res.status(500).json({ message: 'Internal server error' });
